@@ -5,6 +5,7 @@ import eslintPluginPrettierRecommended from 'eslint-plugin-prettier/recommended'
 import pluginReact from 'eslint-plugin-react';
 import pluginReactHooks from 'eslint-plugin-react-hooks';
 import pluginNode from 'eslint-plugin-n';
+import unicorn from 'eslint-plugin-unicorn';
 import { defineConfig } from 'eslint/config';
 import globals from 'globals';
 
@@ -17,6 +18,9 @@ export default defineConfig([
 
   // Perfectionist
   perfectionist.configs['recommended-natural'],
+
+  // Unicorn configuration
+  unicorn.configs['recommended'],
 
   // Backend configuration
   {
