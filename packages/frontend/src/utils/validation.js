@@ -59,12 +59,13 @@ export const validateProduct = (product) => {
     errors.price = 'Price must be positive'
   }
 
-  if (!product.stock || isNaN(product.stock)) {
+  if (product.stock === undefined || product.stock === null || product.stock === '' || isNaN(product.stock)) {
     valid = false
     errors.stock = ['Stock must be a number']
   }
 
   if (product.stock < 0) {
+    valid = false
     if (!errors.stock) errors.stock = []
     errors.stock.push('Stock cannot be negative')
   }
