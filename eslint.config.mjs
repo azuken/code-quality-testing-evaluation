@@ -1,13 +1,17 @@
 import pluginJs from '@eslint/js';
 import jsxA11y from 'eslint-plugin-jsx-a11y';
+import pluginNode from 'eslint-plugin-n';
 import perfectionist from 'eslint-plugin-perfectionist';
 import eslintPluginPrettierRecommended from 'eslint-plugin-prettier/recommended';
 import pluginReact from 'eslint-plugin-react';
 import pluginReactHooks from 'eslint-plugin-react-hooks';
-import pluginNode from 'eslint-plugin-n';
 import unicorn from 'eslint-plugin-unicorn';
 import { defineConfig } from 'eslint/config';
 import globals from 'globals';
+
+const unicornRules = { ...(unicorn.configs?.recommended?.rules ?? {}) };
+
+delete unicornRules['unicorn/logical-assignment-operators'];
 
 export default defineConfig([
   // Node environment
@@ -16,21 +20,25 @@ export default defineConfig([
   // Recommended JS rules
   pluginJs.configs.recommended,
 
-  // Perfectionist
+  // Perfectionist (Frontend & Backend)
   perfectionist.configs['recommended-natural'],
-
-  // Unicorn configuration
-  unicorn.configs['recommended'],
 
   // Backend configuration
   {
-    files: ['packages/backend/src/**/*.{js, mjs, cjs}'],
+    files: ['packages/backend/src/**/*.{js,mjs,cjs}'],
     ...pluginNode.configs['flat/recommended-script'],
+    plugins: {
+      ...pluginNode.configs['flat/recommended-script'].plugins,
+      unicorn
+    },
     rules: {
       ...pluginNode.configs['flat/recommended-script'].rules,
-      'no-unused-vars': ['error', {argsIgnorePattern: '^(next|req|res|_)'}],
-      'n/no-processes-exit': 'off',
-      'n/no-unpublished-import': 'off'
+      ...unicornRules,
+      'n/no-process-exit': 'off',
+      'n/no-unpublished-import': 'off',
+      'no-unused-vars': ['error', { argsIgnorePattern: '^(next|req|res|_)' }],
+      'unicorn/filename-case': 'off',
+      'unicorn/prevent-abbreviations': 'off'
     }
   },
 
