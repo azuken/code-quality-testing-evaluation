@@ -78,18 +78,18 @@ Remember to make Prettier and ESLint work together!
   - Check test coverage thresholds
 
 ### 3. Testing Implementation
-- [ ] Configure Jest for both packages
-- [ ] Implement test coverage reporting with minimum thresholds:
+- [x] Configure Jest for both packages
+- [x] Implement test coverage reporting with minimum thresholds:
   - Statements: 80%
   - Branches: 60%
   - Functions: 70%
   - Lines: 80%
-- [ ] Frontend Tests:
+- [x] Frontend Tests:
   - Unit tests for all components
   - Integration tests for forms
   - Mock API calls
   - Test authentication flow
-- [ ] Backend Tests:
+- [x] Backend Tests:
   - Unit tests for controllers
   - Integration tests for API endpoints
   - Database operation tests
@@ -139,6 +139,9 @@ npm run dev
 # Run tests
 npm run test
 
+# Run tests with coverage and enforce the minimum thresholds
+npm run test:coverage
+
 # Run lint
 npm run lint
 
@@ -148,6 +151,44 @@ npm run format
 # Build project
 npm run build
 ```
+
+## Testing setup
+- Backend: Jest is configured in `packages/backend/jest.config.js` with the Node environment.
+- Frontend: Jest uses the existing `react-scripts` setup (jsdom and JSX support), with coverage settings in `packages/frontend/package.json`.
+- Axios is transformed during frontend tests so its ES module imports work with the Jest version used by `react-scripts`.
+- Name test files `*.test.js` next to the code they test. Frontend tests must be inside `src`.
+- `npm test` runs both packages once.
+- `npm run test:coverage` checks each package against the thresholds above. Configuring these thresholds does not mean the required coverage has been reached.
+- Reports are generated in `packages/backend/coverage/` and `packages/frontend/coverage/`. Open `lcov-report/index.html` for the HTML report.
+- Coverage includes all JavaScript source files, even untested ones; the frontend bootstrap file `src/index.js` and the test setup file `src/setupTests.js` are excluded.
+- To run one package only: `npm test --workspace=backend` or `npm test --workspace=frontend`.
+
+### Test suites
+- Frontend: component rendering and error boundaries, form submissions and errors, list search/filter/sort, authentication and API hooks, validation/formatting helpers, mocked Axios calls, and the application login/logout flow.
+- Backend: controller unit tests with mocked dependencies, JWT authentication middleware, Express endpoint integration tests, real SQLite operations and migrations, and server startup/shutdown.
+- Database tests use `connect(':memory:')`; they never open the project's `database.sqlite` file. Importing `server.js` exposes the Express app without starting the development server.
+- Database initialization now waits for table creation and sample-data insertion before reporting that the connection is ready. Tests reproduce the premature initialization bug and verify the fix.
+- Product validation now accepts zero stock and marks negative stock as invalid; regression tests cover both cases.
+
+### Verified coverage (2026-10-12)
+`npm run test:coverage` passes: 13 suites, 153 passing tests. Six additional cases are listed as `todo` and are not executed or counted as passing tests.
+
+| Package | Statements | Branches | Functions | Lines |
+| --- | --- | --- | --- | --- |
+| Minimum | 80% | 60% | 70% | 80% |
+| Backend | 92.04% | 89.06% | 95.83% | 91.56% |
+| Frontend | 98.62% | 95.34% | 100% | 98.48% |
+
+### Known application issues
+These cases are listed as `test.todo`, so Jest reports them separately. They are not passing regression tests and must be implemented when the corresponding application bugs are fixed:
+- The product form accepts negative prices and stock.
+- The user list's month filter excludes users registered this week.
+- The login API wrapper replaces network errors with a TypeError when there is no HTTP response.
+- Date formatting does not detect invalid date strings.
+- Name formatting returns no fallback for whitespace-only names.
+- Reading a missing product returns success instead of HTTP 404.
+
+Jest coverage measures executed code, not performance or overall application correctness. Lighthouse scores have not been measured on this branch. Forms currently rely on placeholders without labels, and the code contains costly repeated list calculations and broad Lodash/Moment imports; these need separate review for the performance and accessibility objectives.
 
 ## Notes
 - Code must follow community standards

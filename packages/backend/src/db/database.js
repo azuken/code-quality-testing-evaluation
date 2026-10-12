@@ -6,7 +6,7 @@ let db = null;
 
 const DB_PATH = path.join(__dirname, '..', 'database.sqlite');
 
-const connect = async () => {
+const connect = async (dbPath = DB_PATH) => {
   if (db) {
     return db;
   }
@@ -15,15 +15,15 @@ const connect = async () => {
     try {
       const fs = require('fs');
 
-      if (fs.existsSync(DB_PATH)) {
-        const stats = fs.statSync(DB_PATH);
+      if (fs.existsSync(dbPath)) {
+        const stats = fs.statSync(dbPath);
         console.log('Database file size:', stats.size, 'bytes');
 
         const files = fs.readdirSync(__dirname);
         console.log('Files in db directory:', files.length);
       }
 
-      db = new sqlite3.Database(DB_PATH, async (err) => {
+      db = new sqlite3.Database(dbPath, async (err) => {
         if (err) {
           console.error('Error connecting to database:', err);
           reject(err);
