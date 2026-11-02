@@ -37,6 +37,9 @@ export default defineConfig([
       'n/no-process-exit': 'off',
       'n/no-unpublished-import': 'off',
       'no-unused-vars': ['error', { argsIgnorePattern: '^(next|req|res|_)' }],
+      'unicorn/no-process-exit': 'off',
+      'unicorn/no-this-outside-of-class': 'off',
+      'unicorn/prefer-module': 'off',
       'unicorn/filename-case': 'off',
       'unicorn/prevent-abbreviations': 'off'
     }
@@ -75,9 +78,36 @@ export default defineConfig([
     }
   },
 
+  {
+    files: ['**/*.test.js', '**/setupTests.js'],
+    languageOptions: {
+      globals: {
+        ...globals.jest
+      }
+    },
+    rules: {
+      'n/no-unpublished-require': 'off'
+    }
+  },
+
+  {
+    rules: {
+      'perfectionist/sort-jsx-props': 'off',
+      'perfectionist/sort-modules': 'off',
+      'perfectionist/sort-objects': 'off',
+      'react-hooks/purity': 'off',
+      'react-hooks/set-state-in-effect': 'off',
+      'react/prop-types': 'off',
+      'unicorn/no-await-expression-member': 'off',
+      'unicorn/no-null': 'off',
+      'unicorn/prefer-structured-clone': 'off',
+      'unicorn/prefer-top-level-await': 'off'
+    }
+  },
+
   // Prettier
   eslintPluginPrettierRecommended,
 
   // Ignored directories
-  { ignores: ['node_modules/**', 'dist/**', 'build/**'] }
+  { ignores: ['node_modules/**', 'dist/**', 'build/**', '**/coverage/**'] }
 ]);

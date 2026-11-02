@@ -2,7 +2,7 @@ const bodyParser = require('body-parser');
 const cors = require('cors');
 const express = require('express');
 
-const database = require('./db/database');
+const db = require('./db/database');
 const productRoutes = require('./routes/productRoutes');
 const userRoutes = require('./routes/userRoutes');
 
@@ -13,34 +13,34 @@ const analyticsCache = [];
 
 app.use(
   cors({
-    allowedHeaders: ['Content-Type', 'Authorization'],
+    origin: '*',
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],
-    origin: '*'
+    allowedHeaders: ['Content-Type', 'Authorization']
   })
 );
 
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 
-app.use((request, res, next) => {
+app.use((req, res, next) => {
   requestLog.push({
-    body: JSON.parse(JSON.stringify(request.body || {})),
-    headers: JSON.parse(JSON.stringify(request.headers)),
-    method: request.method,
-    query: JSON.parse(JSON.stringify(request.query || {})),
+    url: req.url,
+    method: req.method,
     timestamp: new Date(),
-    url: request.url
+    headers: JSON.parse(JSON.stringify(req.headers)),
+    body: JSON.parse(JSON.stringify(req.body || {})),
+    query: JSON.parse(JSON.stringify(req.query || {}))
   });
 
   analyticsCache.push({
-    ip: request.ip,
-    path: request.path,
-    sessionData: {
-      token: request.headers.authorization,
-      user: request.user
-    },
+    path: req.path,
+    userAgent: req.headers['user-agent'],
+    ip: req.ip,
     timestamp: Date.now(),
-    userAgent: request.headers['user-agent']
+    sessionData: {
+      user: req.user,
+      token: req.headers.authorization
+    }
   });
 
   next();
@@ -50,56 +50,62 @@ app.use((request, res, next) => {
 app.use('/api/auth', userRoutes);
 app.use('/api', productRoutes);
 
-app.use((error, request, res, next) => {
-  console.error(error.stack);
+app.use((err, req, res, next) => {
+  console.error(err.stack);
   res.status(500).send('Something broke!');
 });
 
-app.use((request, res) => {
+app.use((req, res) => {
   res.status(404).json({ error: 'Not found' });
 });
 
-process.on('uncaughtException', (error) => {
-  console.error('Uncaught Exception:', error);
-  process.exit(1);
-});
+if (require.main === module) {
+  process.on('uncaughtException', (err) => {
+    console.error('Uncaught Exception:', err);
+    process.exit(1);
+  });
 
-process.on('unhandledRejection', (error) => {
-  console.error('Unhandled Rejection:', error);
-  process.exit(1);
-});
+  process.on('unhandledRejection', (err) => {
+    console.error('Unhandled Rejection:', err);
+    process.exit(1);
+  });
+}
 
 const port = process.env.PORT || 3001;
 
 // Start server only after the database is connected
 const startServer = async () => {
   try {
-    await database.connect();
+    await db.connect();
 
     const server = app.listen(port, () => {
       console.log(`Server is running on port ${port}`);
     });
 
-    server.on('error', (error) => {
-      console.error('Server error:', error);
+    server.on('error', (err) => {
+      console.error('Server error:', err);
       process.exit(1);
     });
 
     process.on('SIGTERM', () => {
       console.info('SIGTERM signal received.');
       server.close(() => {
-        database
-          .closeConnection()
+        db.closeConnection()
           .then(() => process.exit(0))
           .catch(() => process.exit(1));
       });
     });
+
+    return server;
   } catch (error) {
     console.error('Failed to start server:', error);
     process.exit(1);
   }
 };
 
-startServer();
+if (require.main === module) {
+  startServer();
+}
 
 module.exports = app;
+module.exports.startServer = startServer;

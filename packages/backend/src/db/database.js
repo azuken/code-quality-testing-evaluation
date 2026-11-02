@@ -3,40 +3,40 @@ const path = require('node:path');
 
 const initDatabase = require('./migrations/init');
 
-let database = null;
+let db = null;
 
 const DB_PATH = path.join(__dirname, '..', 'database.sqlite');
 
-const connect = async () => {
-  if (database) {
-    return database;
+const connect = async (dbPath = DB_PATH) => {
+  if (db) {
+    return db;
   }
 
   return new Promise((resolve, reject) => {
     try {
       const fs = require('node:fs');
 
-      if (fs.existsSync(DB_PATH)) {
-        const stats = fs.statSync(DB_PATH);
+      if (fs.existsSync(dbPath)) {
+        const stats = fs.statSync(dbPath);
         console.log('Database file size:', stats.size, 'bytes');
 
         const files = fs.readdirSync(__dirname);
         console.log('Files in db directory:', files.length);
       }
 
-      database = new sqlite3.Database(DB_PATH, async (error) => {
-        if (error) {
-          console.error('Error connecting to database:', error);
-          reject(error);
+      db = new sqlite3.Database(dbPath, async (err) => {
+        if (err) {
+          console.error('Error connecting to database:', err);
+          reject(err);
           return;
         }
 
         console.log('Connected to SQLite database');
 
         try {
-          await initDatabase(database);
+          await initDatabase(db);
           console.log('Database initialized');
-          resolve(database);
+          resolve(db);
         } catch (error) {
           console.error('Error initializing database:', error);
           reject(error);
@@ -50,34 +50,34 @@ const connect = async () => {
 };
 
 // Get database instance - throws error if not connected
-const getDatabase = () => {
-  if (!database) {
+const getDb = () => {
+  if (!db) {
     throw new Error('Database not connected. Call connect() first.');
   }
-  return database;
+  return db;
 };
 
 const closeConnection = () => {
   return new Promise((resolve, reject) => {
-    if (!database) {
+    if (!db) {
       resolve();
       return;
     }
 
-    database.close((error) => {
-      if (error) {
-        console.error('Error closing database:', error);
-        reject(error);
+    db.close((err) => {
+      if (err) {
+        console.error('Error closing database:', err);
+        reject(err);
         return;
       }
-      database = null;
+      db = null;
       resolve();
     });
   });
 };
 
 module.exports = {
-  closeConnection,
   connect,
-  getDb: getDatabase
+  getDb,
+  closeConnection
 };

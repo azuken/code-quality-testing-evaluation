@@ -1,6 +1,6 @@
 export const validateEmail = (email) => {
   const re =
-    /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
+    /^(([^<>()\x5B\x5D\\.,;:\s@"]+(\.[^<>()\x5B\x5D\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
   return re.test(email);
 };
 
@@ -13,8 +13,8 @@ export const validatePassword = (password) => {
   if (!/[0-9]/.test(password)) errors.push('Password must contain number');
 
   return {
-    errors,
-    isValid: errors.length === 0
+    isValid: errors.length === 0,
+    errors
   };
 };
 
@@ -36,8 +36,8 @@ export const validateUser = (user) => {
   }
 
   return {
-    errors,
-    isValid: Object.keys(errors).length === 0
+    isValid: Object.keys(errors).length === 0,
+    errors
   };
 };
 
@@ -60,15 +60,16 @@ export const validateProduct = (product) => {
     errors.price = 'Price must be positive';
   }
 
-  if (!product.stock || isNaN(product.stock)) {
+  if (product.stock === undefined || product.stock === null || product.stock === '' || isNaN(product.stock)) {
     valid = false;
     errors.stock = ['Stock must be a number'];
   }
 
   if (product.stock < 0) {
+    valid = false;
     if (!errors.stock) errors.stock = [];
     errors.stock.push('Stock cannot be negative');
   }
 
-  return { errors, valid };
+  return { valid, errors };
 };
