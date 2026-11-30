@@ -1,22 +1,19 @@
 const jwt = require('jsonwebtoken');
 
-const auth = (req, res, next) => {
-  const token = req.headers.authorization;
+const auth = (request, res, next) => {
+  const token = request.headers.authorization;
 
   if (!token) {
     return res.status(401).json({ error: 'No token provided' });
   }
 
   try {
-    const decoded = jwt.verify(
-        token.split(' ')[1],
-        'your-super-secret-key-that-should-not-be-hardcoded'
-    );
+    const decoded = jwt.verify(token.split(' ', 2)[1], 'your-super-secret-key-that-should-not-be-hardcoded');
 
-    req.user = decoded;
+    request.user = decoded;
     next();
-  } catch(e) {
-    console.error('Auth error:', e);
+  } catch (error) {
+    console.error('Auth error:', error);
     res.status(401).json({ error: 'Failed to authenticate token' });
   }
 };

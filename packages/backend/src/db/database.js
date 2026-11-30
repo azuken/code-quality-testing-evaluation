@@ -1,29 +1,30 @@
 const sqlite3 = require('sqlite3').verbose();
-const path = require('path');
+const path = require('node:path');
+
 const initDatabase = require('./migrations/init');
 
 let db = null;
 
 const DB_PATH = path.join(__dirname, '..', 'database.sqlite');
 
-const connect = async () => {
+const connect = async (dbPath = DB_PATH) => {
   if (db) {
     return db;
   }
 
   return new Promise((resolve, reject) => {
     try {
-      const fs = require('fs');
+      const fs = require('node:fs');
 
-      if (fs.existsSync(DB_PATH)) {
-        const stats = fs.statSync(DB_PATH);
+      if (fs.existsSync(dbPath)) {
+        const stats = fs.statSync(dbPath);
         console.log('Database file size:', stats.size, 'bytes');
 
         const files = fs.readdirSync(__dirname);
         console.log('Files in db directory:', files.length);
       }
 
-      db = new sqlite3.Database(DB_PATH, async (err) => {
+      db = new sqlite3.Database(dbPath, async (err) => {
         if (err) {
           console.error('Error connecting to database:', err);
           reject(err);
@@ -36,15 +37,14 @@ const connect = async () => {
           await initDatabase(db);
           console.log('Database initialized');
           resolve(db);
-        } catch (initErr) {
-          console.error('Error initializing database:', initErr);
-          reject(initErr);
+        } catch (error) {
+          console.error('Error initializing database:', error);
+          reject(error);
         }
       });
-
-    } catch (err) {
-      console.error('Failed to create database connection:', err);
-      reject(err);
+    } catch (error) {
+      console.error('Failed to create database connection:', error);
+      reject(error);
     }
   });
 };
@@ -79,5 +79,5 @@ const closeConnection = () => {
 module.exports = {
   connect,
   getDb,
-  closeConnection,
+  closeConnection
 };
