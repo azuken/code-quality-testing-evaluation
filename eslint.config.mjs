@@ -109,5 +109,5 @@ export default defineConfig([
   eslintPluginPrettierRecommended,
 
   // Ignored directories
-  { ignores: ['node_modules/**', 'dist/**', 'build/**', '**/coverage/**'] }
+  { ignores: ['node_modules/**', '**/dist/**', '**/build/**', '**/coverage/**', '.lighthouseci/**'] }
 ]);

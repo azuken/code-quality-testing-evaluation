@@ -76,7 +76,7 @@ const Login = ({ onLogin }) => {
         />
         <button
           style={{
-            backgroundColor: '#4CAF50',
+            backgroundColor: '#2e7d32',
             border: 'none',
             borderRadius: '4px',
             color: 'white',

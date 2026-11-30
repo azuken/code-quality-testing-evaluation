@@ -106,9 +106,9 @@ Remember to make Prettier and ESLint work together!
 
 ### 4. Performance Analysis
 
-- [ ] Implement Google Lighthouse CI
-- [ ] Create npm script for running Lighthouse
-- [ ] Set minimum score thresholds:
+- [x] Implement Google Lighthouse CI
+- [x] Create npm script for running Lighthouse
+- [x] Set minimum score thresholds:
   - Performance: 80
   - Accessibility: 100
   - Best Practices: 90
@@ -164,6 +164,9 @@ npm run format
 
 # Build project
 npm run build
+
+# Build the frontend and run Lighthouse CI
+npm run lighthouse
 ```
 
 ## Testing setup
@@ -180,6 +183,7 @@ npm run build
 - Before each commit, Husky runs `lint-staged`: ESLint and Prettier run on staged JavaScript files, followed by Jest tests related to changed source files. Staged JSON and Markdown files are formatted with Prettier.
 - Before each push, Husky runs `npm run test:coverage` for both packages and enforces the configured coverage thresholds.
 - Run `npm run lint` to lint the repository, `npm run format:check` to check formatting, and `npm run test:coverage` to run the full coverage suite manually.
+- `npm run lighthouse` builds the frontend for production, audits the `/login` route three times, and enforces the minimum scores listed above. Reports are saved in `.lighthouseci/`; the build output is in `packages/frontend/build/`.
 
 ### Test suites
 
@@ -210,7 +214,7 @@ These cases are listed as `test.todo`, so Jest reports them separately. They are
 - Name formatting returns no fallback for whitespace-only names.
 - Reading a missing product returns success instead of HTTP 404.
 
-Jest coverage measures executed code, not performance or overall application correctness. Lighthouse scores have not been measured on this branch. Forms currently rely on placeholders without labels, and the code contains costly repeated list calculations and broad Lodash/Moment imports; these need separate review for the performance and accessibility objectives.
+Jest coverage measures executed code, not performance or overall application correctness. Lighthouse scores are measured separately with `npm run lighthouse`; its current configuration audits the login route. Several forms still rely on placeholders without labels, and the code contains costly repeated list calculations and broad Lodash/Moment imports; these may affect other routes' accessibility and performance.
 
 ## Notes
 
