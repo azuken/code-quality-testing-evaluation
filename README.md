@@ -183,7 +183,7 @@ npm run lighthouse
 - Before each commit, Husky runs `lint-staged`: ESLint and Prettier run on staged JavaScript files, followed by Jest tests related to changed source files. Staged JSON and Markdown files are formatted with Prettier.
 - Before each push, Husky runs `npm run test:coverage` for both packages and enforces the configured coverage thresholds.
 - Run `npm run lint` to lint the repository, `npm run format:check` to check formatting, and `npm run test:coverage` to run the full coverage suite manually.
-- `npm run lighthouse` builds the frontend for production, audits the `/login` route three times, and enforces the minimum scores listed above. Reports are saved in `.lighthouseci/`; the build output is in `packages/frontend/build/`.
+- `npm run lighthouse` builds the frontend for production and audits the `/login` route three times. Each run must meet the minimum scores listed above. Reports are saved in `.lighthouseci/`; the build output is in `packages/frontend/build/`.
 
 ### Test suites
 
